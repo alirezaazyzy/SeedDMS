@@ -1,0 +1,118 @@
+# Converting a sqlite3 database into mysql
+
+Once you have decided for a database during initial install of SeedDMS
+you will have to stick with it. Switching from sqlite3 to mysql or
+vise versa is not supported, but possible. The following instructions
+give you an idea on how to proceed. It is not bullet proof and you
+should have some database knownledge, but there is no risk of loosing
+data, because your original database remains unchanged and all
+documents are not involved into the conversion process. They just stay
+where they are.  Once the sqlite3 database has been converted, you
+just need to switch databases in the `settings.xml`. If you discover
+any problems after that, you can easily go back to your original
+database.  Just don't make any modification to the documents (update,
+add, or delete documents). You can change meta data, even move
+documents and folders, but keep in mind that all those changeѕ
+will be lost if you go back to your initial database.
+
+## Dump you sqlite3 database
+
+First dump your sqlite database into a file and run it through
+a python script for doing some basic modifications to make
+sql compatible with mysql. All further operations
+will only be done on this file. The sqlite3 remains unchanged.
+This file will later be imported into mysql.
+
+`sqlite3 content.db .dump | python convert.py > dms-mysql.sql`
+
+Here is the content of the file `convert.py`
+
+```
+import re, fileinput
+
+def main():
+  for line in fileinput.input():
+    process = False
+    for nope in ('BEGIN TRANSACTION','COMMIT',
+                 'sqlite_sequence','CREATE UNIQUE INDEX'):
+      if nope in line: break
+    else:
+      process = True
+    if not process: continue
+    m = re.search('CREATE TABLE "([a-z_]*)"(.*)', line)
+    if m:
+      name, sub = m.groups()
+      line = '''DROP TABLE IF EXISTS %(name)s;
+CREATE TABLE IF NOT EXISTS %(name)s%(sub)s
+'''
+      line = line % dict(name=name, sub=sub)
+    else:
+      m = re.search('INSERT INTO "([a-z_]*)"(.*)', line)
+      if m:
+        line = 'INSERT INTO %s%s\n' % m.groups()
+        line = line.replace('"', r'\"')
+        line = line.replace('"', "'")
+    line = re.sub(r"([^'])'t'(.)", r"\1THIS_IS_TRUE\2", line)
+    line = line.replace('THIS_IS_TRUE', '1')
+    line = re.sub(r"([^'])'f'(.)", r"\1THIS_IS_FALSE\2", line)
+    line = line.replace('THIS_IS_FALSE', '0')
+    line = line.replace('AUTOINCREMENT', 'AUTO_INCREMENT')
+    print(line)
+
+main()
+```
+
+## Do some fine tuning on the database file
+
+The import file `dms-mysql.sql` still contains the `CREATE TABLE` and
+`CREATE INDEX`; Those have to be removed, because will will create the
+database schema with the file shipped with SeedDMS. The resulting
+import file must only contain `INSERT` statements.
+
+Some of the `INSERT` statements are part of the sql script shipped
+with SeedDMS to create the database tables. Those `INSERT` statements
+are creating some roles and users. There is also one statement which
+adds a row to table `tblVersion`. Look them up in
+`create_tables-innodb.sql` and remove all those statements.
+
+Importing the sql file will cause some foreign key constraints errors,
+because of the sequence records are added to the tables. Instead of
+rearanging the `INSERT` statements, turn off the foreign key checks
+during import.
+
+Add `SET FOREIGN_KEY_CHECKS=0;` at the beginning of `dms-mysql.sql`.
+
+Afterwards go into msyql and create a new database. It doesn't have to
+be the mysql client. We use it here for simplicity. Change the database
+name at your will.
+
+`mysql mysql`
+
+```
+CREATE DATABASE seeddms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+\q
+```
+
+Now import the database schema for msyql as shipped with SeedDMS.
+
+`cat install/create_tables-innodb.sql | mysql seeddms`
+
+Afterwards do the same with the converted and modified dump
+from sqlite3.
+
+`cat dms-mysql.sql | mysql --default-character-set=utf8mb4 seeddms`
+
+Depending on how large your database is, this can take some time.
+
+There are various pitfalls when importing the data from sqlite3,
+because the field length in sqlite3 is irrelevant and you may have
+values in fields like `tblFolders.name`, `tblDocuments.name`, or
+`tblDocumentContents.origFilename`, which contain values too long for
+mysql. Sqlite3 does not care about the length of a field, it stores
+even longer values without complaining. Instead of shortening the
+values, it is sensible to adjust the table schema in 
+`create_tables-innodb.sql` and enlarge those fields which are to small.
+
+If the import fails, just drop the mysql database, recreate and do
+the import again (of course after you have fixed the table schema
+or the import file).

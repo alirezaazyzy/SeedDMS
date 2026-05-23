@@ -1,0 +1,136 @@
+{
+    "name": "seeddms/dms",
+    "description": "Open Source Document Management System",
+    "type": "project",
+    "license": "GPL 2",
+    "authors": [
+        {
+            "name": "Uwe Steinmann",
+            "email": "steinm@debian.org"
+        }
+    ],
+    "minimum-stability": "stable",
+    "config": {
+        "platform": {
+            "php": "8.2"
+        },
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": true
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "SeedDMS\\Console\\": "seeddms/utils"
+        },
+        "classmap": [
+            "seeddms/inc/inc.ClassTranslator.php",
+            "seeddms/inc/inc.ClassSettings.php",
+            "seeddms/inc/inc.Version.php",
+            "seeddms/inc/inc.ClassViewCommon.php",
+            "seeddms/inc/inc.ClassControllerCommon.php",
+            "seeddms/inc/inc.ClassController.php",
+            "seeddms/inc/inc.ClassSession.php",
+            "seeddms/inc/inc.ClassUtilities.php",
+            "seeddms/inc/inc.ClassExtensionMgr.php",
+            "seeddms/inc/inc.ClassExtBase.php",
+            "seeddms/inc/inc.ClassPasswordStrength.php"
+        ]
+    },
+    "require": {
+        "pear/http_request2": "^2",
+        "robthree/twofactorauth": "^3.0",
+        "php-mime-mail-parser/php-mime-mail-parser": "*",
+        "slim/slim": "^4.0",
+        "guzzlehttp/psr7": "*",
+        "erusev/parsedown": "*",
+        "erusev/parsedown-extra": "*",
+        "mibe/feedwriter": "^1.1",
+        "phpoffice/phpspreadsheet": "*",
+        "sabre/xml": "*",
+        "sabre/dav": "^4.",
+        "pear/log": "*",
+        "pear/mail": "*",
+        "pear/mail_mime": "*",
+        "pear/net_smtp": "*",
+        "pear/auth_sasl": "*",
+        "pear/db": "*",
+        "dragonmantank/cron-expression": "^3.1",
+        "alecrabbit/php-console-colour": "*",
+        "zf1/zend-search-lucene": "*",
+        "symfony/http-foundation": "^7",
+        "php-di/php-di": "^7",
+        "hfig/mapi": "*",
+        "slim/psr7": "^1.7",
+        "chillerlan/php-qrcode": "^5.0",
+        "bacon/bacon-qr-code": "^3.0",
+        "endroid/qr-code": "*",
+        "seeddms/core": "dev-seeddms-6.0.x",
+        "seeddms/lucene": "dev-master",
+        "seeddms/preview": "dev-master",
+        "seeddms/sqlitefts": "dev-master",
+        "seeddms/http_webdav_server": "dev-master",
+        "wikimedia/composer-merge-plugin": "dev-master",
+        "cache/memcached-adapter": "^1.2",
+        "symfony/console": "^7.2",
+        "twig/twig": "^3.0",
+        "league/commonmark": "^2.7",
+        "symfony/process": "^7.3",
+        "symfony/http-client": "^7.4",
+        "whichbrowser/parser": "^2.1",
+        "psr/http-message": "^2.0"
+    },
+    "require-dev": {
+        "composer/composer": "dev-main"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "/home/cvs/seeddms/seeddms/../core",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "/home/cvs/seeddms/seeddms/../lucene",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "/home/cvs/seeddms/seeddms/../preview",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "/home/cvs/seeddms/seeddms/../sqlitefts",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "/home/cvs/seeddms/seeddms/../http_webdav_server",
+            "options": {
+                "symlink": false
+            }
+        }
+    ],
+    "extra": {
+        "merge-plugin": {
+            "include": [
+                "composer.local.json"
+            ],
+            "recurse": false,
+            "replace": true,
+            "ignore-duplicates": true,
+            "merge-dev": true,
+            "merge-extra": false,
+            "merge-extra-deep": false,
+            "merge-scripts": true
+        }
+    }
+}
